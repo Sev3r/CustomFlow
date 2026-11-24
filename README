@@ -2,33 +2,60 @@
 
 Werkende versie van het Figma-prototype "MVP offerte-flow Giftbox medium (v4)".
 Gewone HTML, CSS en JavaScript: geen installatie of buildstap nodig.
+Alleen het versturen van de mail draait op de server van Vercel (`api/aanvraag.js`).
 
 ## Mappenstructuur
 
 ```
 index.html              startpagina (laadt alle scripts in de juiste volgorde)
 README.md
+api/
+  aanvraag.js           Vercel-functie: ontvangt de aanvraag en mailt die via Resend
 css/
   styles.css            alle opmaak
+docs/
+  mail-toekomst.md      mogelijke vervolgstappen na deze MVP
 js/
-  config.js             prijzen, levertijden, producten (hier pas je inhoud aan)
+  config.js             prijzen, levertijden, producten, mail-instellingen
   core.js               hulpfuncties, iconen, toestand, meldingen, pop-up
   delivery.js           werkdagen, feestdagen, standaard/spoed/vaste datum
   pricing.js            berekeningen en teksten voor de offerte
   layout.js             header, kruimelpad, footer
-  offerte-pdf.js        "Offerte downloaden" als PDF
+  address.js            straat en plaats opzoeken op postcode (PDOK)
+  offerte-pdf.js        offerte-PDF (downloaden en als bijlage bij de mail)
+  overzicht.js          "Offerte aanvraag overzicht"
+  submit.js             aanvraag versturen
   app.js                navigatie en klikafhandeling (altijd als laatste geladen)
   pages/
     product.js          productpagina (configurator)
-    binnenkort.js       tijdelijke pagina voor onderdelen uit latere fases
-img/                    afbeeldingen  -> kopiëren uit de Figma-export (ZIP)
-fonts/                  lettertypes   -> kopiëren uit de Figma-export (ZIP)
+    gegevens.js         gegevens, adres, ontwerp uploaden
+    bedankt.js          bevestiging
+    binnenkort.js       tijdelijke pagina voor onderdelen uit fase 3
+img/                    afbeeldingen  -> uit de Figma-export
+fonts/                  lettertypes   -> uit de Figma-export
 ```
+
+## Mail instellen (eenmalig)
+
+1. Maak een gratis account op https://resend.com en maak onder **API Keys** een sleutel aan.
+2. In Vercel: **Project → Settings → Environment Variables**, voeg toe:
+   - `RESEND_API_KEY` = de sleutel (begint met `re_`)
+   - `MAIL_TO` = het adres dat de aanvragen ontvangt (meerdere: komma-gescheiden)
+3. Opnieuw deployen (Deployments → … → Redeploy).
+4. Controle: open `https://<jouw-site>/api/aanvraag`. Je ziet `"mailIngesteld": true`.
+
+**Let op:** zolang er geen eigen domein in Resend is geverifieerd, verstuurt Resend
+alleen naar het e-mailadres waarmee je het Resend-account hebt aangemaakt.
+Wil je naar collega's of klanten mailen, verifieer dan het domein (Resend → Domains,
+een paar DNS-regels toevoegen) en zet daarna ook:
+   - `MAIL_FROM` = bijv. `Blossombs <offerte@blossombs.com>`
+   - `BEVESTIGING_AAN_KLANT` = `ja` (optioneel: klant krijgt een bevestigingsmail)
 
 ## Lokaal bekijken
 
-Open de map in VS Code en start "Live Server", of draai in de map:
-`python3 -m http.server` en ga naar http://localhost:8000.
+Open de map in VS Code met "Live Server", of draai `python3 -m http.server` en ga
+naar http://localhost:8000. Lokaal staat de **testmodus** automatisch aan: er wordt
+niets verstuurd, de aanvraag verschijnt in de console van de browser.
 
 ## Online (Vercel)
 
@@ -36,8 +63,8 @@ Repository koppelen, framework "Other", geen build command, output directory lee
 
 ## Fases
 
-1. Basis + productpagina  ← nu
-2. Gegevens, ontwerp uploaden, bedankpagina, aanvraag per mail
+1. Basis + productpagina ✔
+2. Gegevens, ontwerp uploaden, bedankpagina, aanvraag per mail ✔
 3. Productoverzicht met budgetrekentool, volledig custom aanvragen
 
 Alle prijzen zijn voorbeeldprijzen; het geldgedeelte volgt aan het eind.

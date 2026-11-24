@@ -2,7 +2,8 @@
    app.js · Navigatie, tekenen en klik-/invoerafhandeling
    Navigatie via de hash in de url, bijvoorbeeld:
      #/product/medium   productpagina
-     #/gegevens         gegevens invullen (fase 2)
+     #/gegevens         gegevens invullen en versturen
+     #/bedankt          bevestiging
      #/producten        productoverzicht (fase 3)
    ===================================================================== */
 (function (BF) {
@@ -19,11 +20,14 @@
     return { naam: delen[0] || 'product', id: delen[1] || null };
   }
 
+  const binnenkort = {};
+
   function pagina(route) {
     if (route.naam === 'product') return BF.pages.product;
-    return {
-      render: () => BF.pages.binnenkort.render(route.naam)
-    };
+    if (route.naam === 'gegevens') return BF.pages.gegevens;
+    if (route.naam === 'bedankt') return BF.pages.bedankt;
+    if (!binnenkort[route.naam]) binnenkort[route.naam] = { render: () => BF.pages.binnenkort.render(route.naam) };
+    return binnenkort[route.naam];
   }
 
   /** Naar een andere pagina. 'product' gaat naar het gekozen product. */
@@ -50,6 +54,13 @@
     if (route.naam === 'product' && route.id) BF.S.productId = route.id;
 
     const nieuw = pagina(route);
+
+    // Sommige pagina's zijn pas bereikbaar na eerdere stappen
+    if (nieuw.toegang && !nieuw.toegang()) {
+      history.replaceState(null, '', '#/product/' + (BF.S.productId || 'medium'));
+      return BF.render();
+    }
+
     if (huidig && huidig !== nieuw && huidig.leave) huidig.leave();
     huidig = nieuw;
 
@@ -90,9 +101,15 @@
 
   window.addEventListener('hashchange', () => {
     BF.closeModal();
-    BF.render();
+    BF.render(huidigeFocus());
     window.scrollTo(0, 0);
   });
+
+  // Na een paginawissel krijgt de kop focus (fijn voor schermlezers)
+  function huidigeFocus() {
+    const p = pagina(huidigeRoute());
+    return p.focus || null;
+  }
 
   /* ---------- invoer ---------- */
   document.addEventListener('change', e => {
@@ -113,6 +130,16 @@
   });
 
   app.addEventListener('submit', e => e.preventDefault());
+
+  app.addEventListener('focusout', e => {
+    if (huidig && huidig.onFocusout) huidig.onFocusout(e.target);
+  });
+
+  ['dragover', 'dragleave', 'drop'].forEach(type => {
+    app.addEventListener(type, e => {
+      if (huidig && huidig.onDrag) huidig.onDrag(e);
+    });
+  });
 
   /* ---------- klikken ---------- */
   document.addEventListener('click', e => {

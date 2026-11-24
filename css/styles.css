@@ -345,3 +345,11 @@ h1,h2,h3,p{margin:0}
 .mhdr .logo{display:inline-block}
 .soon{padding:10px 0 40px}
 .soon .para{font-size:16px}
+
+/* ---------- fase 2: gegevens en bedankt ---------- */
+.drop.err{border-color:var(--err);background:#FFF5F6}
+.form .hint{max-width:521px}
+.ov .nr{font-size:14px;color:var(--grey);margin:6px 0 0}
+.ov .nr b{color:var(--ink)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.btn[disabled]{opacity:.6;cursor:wait}

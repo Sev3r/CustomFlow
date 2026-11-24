@@ -21,6 +21,16 @@ window.CONFIG = {
     akkoordBinnenWerkdagen: 2 // aanname voor de indicatie onder de leveropties
   },
 
+  // Versturen van de aanvraag (zie api/aanvraag.js en README.md)
+  mail: {
+    endpoint: '/api/aanvraag',
+    maxBestandMB: 3.5, // Vercel accepteert max. 4,5 MB per aanvraag, inclusief offerte-PDF
+    // Testmodus: er wordt niets verstuurd, de aanvraag verschijnt in de console.
+    // 'auto' = aan op je eigen computer (localhost), uit op Vercel.
+    testModus: 'auto',
+    contactEmail: 'info@blossombs.com' // getoond als versturen mislukt; pas aan naar het juiste adres
+  },
+
   // Aanleverspecificaties (getoond in de pop-up en het uitklapblok)
   aanleverspecificaties: [
     'Drukklare PDF (PDF/X-1a), 1 pagina',

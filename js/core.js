@@ -41,13 +41,49 @@ window.BF = window.BF || {};
     datum: '',
     view: 0,
     open: { onderdeel: true },
-    acc: { hoe: false, specs: false, tpl: true }
+    acc: { hoe: false, specs: false, tpl: true },
+
+    // gegevenspagina
+    klant: 'bedrijf',
+    bedrijfsnaam: '',
+    kvk: '',
+    voornaam: '',
+    achternaam: '',
+    email: '',
+    telefoon: '',
+    postcode: '',
+    huisnummer: '',
+    toevoeging: '',
+    straat: '',
+    plaats: '',
+    adresStatus: '',      // '' | 'zoeken' | 'gevonden' | 'niet-gevonden'
+    handmatig: false,
+    buitenNL: false,
+    land: '',
+    adresBuitenland: '',
+    later: false,
+    opm: '',
+    bestandNaam: '',
+    errors: {},
+    showErr: false,
+    sending: false,
+    verzendFout: '',
+    nummer: '',           // aanvraagnummer, blijft gelijk bij een nieuwe poging
+    verzonden: null       // { nummer, datum, bevestiging } na versturen
   });
+
+  /* Bestanden kunnen niet in sessionStorage. Ze staan alleen in het geheugen
+     van de pagina; na herladen moet de klant opnieuw uploaden. */
+  BF.files = { ontwerp: null };
 
   function load() {
     try {
       const raw = sessionStorage.getItem(STORAGE_KEY);
-      return raw ? Object.assign(BF.initState(), JSON.parse(raw)) : BF.initState();
+      const S = raw ? Object.assign(BF.initState(), JSON.parse(raw)) : BF.initState();
+      // Na herladen is een eerder gekozen bestand niet meer beschikbaar
+      S.bestandNaam = '';
+      S.sending = false;
+      return S;
     } catch (e) {
       return BF.initState();
     }
@@ -67,6 +103,7 @@ window.BF = window.BF || {};
     const productId = BF.S.productId;
     BF.S = BF.initState();
     BF.S.productId = productId;
+    BF.files.ontwerp = null;
     BF.save();
   };
 

@@ -5,9 +5,7 @@
 (function (BF) {
   const TEKST = {
     producten: ['Productoverzicht', 'Het overzicht met alle producten en de budgetrekentool volgt in fase 3.'],
-    gegevens: ['Offerte aanvragen', 'De pagina waar de klant zijn gegevens invult en het ontwerp uploadt, volgt in fase 2.'],
-    custom: ['Volledig custom aanvragen', 'Het formulier voor een volledig custom aanvraag volgt in fase 3.'],
-    bedankt: ['Bedankt', 'De bedankpagina volgt in fase 2.']
+    custom: ['Volledig custom aanvragen', 'Het formulier voor een volledig custom aanvraag volgt in fase 3.']
   };
 
   function render(route) {

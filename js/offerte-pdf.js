@@ -21,10 +21,13 @@
     return div.textContent.trim();
   };
 
-  BF.offertePdf = async () => {
+  /** Maakt de offerte-PDF.
+      opties.blob: true = geef het bestand terug (voor de mail) in plaats van te downloaden.
+      opties.nummer: aanvraagnummer om op de PDF te zetten. */
+  BF.offertePdf = async (opties = {}) => {
     if (!window.jspdf || !window.jspdf.jsPDF) {
-      BF.toast('De PDF kon niet worden gemaakt. Controleer je internetverbinding en probeer het opnieuw.');
-      return;
+      if (!opties.blob) BF.toast('De PDF kon niet worden gemaakt. Controleer je internetverbinding en probeer het opnieuw.');
+      return null;
     }
 
     const { jsPDF } = window.jspdf;
@@ -43,6 +46,7 @@
     doc.setFont('helvetica', 'normal').setFontSize(9).setTextColor(...grijs);
     doc.text('Vrijblijvende offerte-indicatie', rechts, y, { align: 'right' });
     doc.text(new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }), rechts, y + 5, { align: 'right' });
+    if (opties.nummer) doc.text('Aanvraagnummer ' + opties.nummer, rechts, y + 10, { align: 'right' });
 
     y += 26;
     doc.setFont('helvetica', 'bold').setFontSize(16).setTextColor(...inkt);
@@ -103,6 +107,8 @@
       y += regels.length * 4.5 + 1;
     });
 
-    doc.save('offerte-indicatie-blossombs.pdf');
+    if (opties.blob) return doc.output('blob');
+    doc.save('offerte-indicatie-blossombs' + (opties.nummer ? '-' + opties.nummer : '') + '.pdf');
+    return null;
   };
 })(window.BF);
