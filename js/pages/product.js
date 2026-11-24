@@ -28,7 +28,7 @@
   function downloadKnoppen(D) {
     return D.templates.map((t, i) => `
       <button type="button" data-act="template" data-i="${i}">
-        <img src="img/id.png" alt="">${esc(t.label)}
+        <img src="img/id.png.png" alt="">${esc(t.label)}
       </button>`).join('');
   }
 

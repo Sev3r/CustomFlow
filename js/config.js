@@ -34,13 +34,13 @@ window.CONFIG = {
   // Productoverzicht. "detail" verwijst naar een uitgewerkte productpagina hieronder.
   // factor = stukprijs t.o.v. de staffel van de Giftbox medium (voorbeeldprijzen).
   producten: [
-    { id: 'w1', naam: 'weggeefcadeautje met', sub: '1 bloemenzaadbommetje', info: 'Headerkaartje met eigen design', img: 'img/p1.jpg', factor: 0.35, detail: null },
-    { id: 'w2', naam: 'weggeefcadeautje met', sub: '2 bloemenzaadbommetjes', info: 'Headerkaartje met eigen design', img: 'img/p2.jpg', factor: 0.45, detail: null },
-    { id: 'w3', naam: 'weggeefcadeautje met', sub: '3 bloemenzaadbommetjes', info: 'Headerkaartje met eigen design', img: 'img/p3.jpg', factor: 0.55, detail: null },
-    { id: 'mini', naam: 'Mini giftbox met', sub: '4 bloemenzaadbommetjes', info: 'Hoesje met eigen design', img: 'img/p4.jpg', factor: 0.65, detail: null },
-    { id: 'egg', naam: 'Eggbox met 6', sub: 'bloemenzaadbommetjes', info: 'Hoesje met eigen design', img: 'img/p5.jpg', factor: 0.8, detail: null },
-    { id: 'small', naam: 'Giftbox small met 7', sub: 'bloemenzaad bommetjes', info: 'Hoesje met eigen design', img: 'img/p6.jpg', factor: 0.9, detail: null },
-    { id: 'medium', naam: 'Medium Giftbox met', sub: '9 bloemenzaadbommetjes', info: 'Smalle of brede hoes, thema of eigen design', img: 'img/p7.jpg', factor: 1, detail: 'medium' }
+    { id: 'w1', naam: 'weggeefcadeautje met', sub: '1 bloemenzaadbommetje', info: 'Headerkaartje met eigen design', img: 'img/p1.jpg.jpg', factor: 0.35, detail: null },
+    { id: 'w2', naam: 'weggeefcadeautje met', sub: '2 bloemenzaadbommetjes', info: 'Headerkaartje met eigen design', img: 'img/p2.jpg.jpg', factor: 0.45, detail: null },
+    { id: 'w3', naam: 'weggeefcadeautje met', sub: '3 bloemenzaadbommetjes', info: 'Headerkaartje met eigen design', img: 'img/p3.jpg.jpg', factor: 0.55, detail: null },
+    { id: 'mini', naam: 'Mini giftbox met', sub: '4 bloemenzaadbommetjes', info: 'Hoesje met eigen design', img: 'img/p4.jpg.jpg', factor: 0.65, detail: null },
+    { id: 'egg', naam: 'Eggbox met 6', sub: 'bloemenzaadbommetjes', info: 'Hoesje met eigen design', img: 'img/p5.jpg.jpg', factor: 0.8, detail: null },
+    { id: 'small', naam: 'Giftbox small met 7', sub: 'bloemenzaad bommetjes', info: 'Hoesje met eigen design', img: 'img/p6.jpg.jpg', factor: 0.9, detail: null },
+    { id: 'medium', naam: 'Medium Giftbox met', sub: '9 bloemenzaadbommetjes', info: 'Smalle of brede hoes, thema of eigen design', img: 'img/p7.jpg.jpg', factor: 1, detail: 'medium' }
   ],
 
   // Uitgewerkte productpagina's
@@ -53,13 +53,13 @@ window.CONFIG = {
       kruimelpad: 'Duurzame relatie geschenken / alle custom producten / Custom giftbox medium',
 
       galerij: [
-        { img: 'img/gal1.jpg', thumb: 'img/th1.jpg', foto: false },
-        { img: 'img/g2.jpg', thumb: 'img/th2.jpg', foto: true },
-        { img: 'img/g3.jpg', thumb: 'img/th3.jpg', foto: true },
-        { img: 'img/g4.jpg', thumb: 'img/th4.jpg', foto: true },
-        { img: 'img/g5.jpg', thumb: 'img/th5.jpg', foto: true },
-        { img: 'img/g6.jpg', thumb: 'img/th6.jpg', foto: true },
-        { img: 'img/g7.jpg', thumb: 'img/th7.jpg', foto: true }
+        { img: 'img/gal1.jpg.jpg', thumb: 'img/th1.jpg.jpg', foto: false },
+        { img: 'img/g2.jpg.jpg', thumb: 'img/th2.jpg.jpg', foto: true },
+        { img: 'img/g3.jpg.jpg', thumb: 'img/th3.jpg.jpg', foto: true },
+        { img: 'img/g4.jpg.jpg', thumb: 'img/th4.jpg.jpg', foto: true },
+        { img: 'img/g5.jpg.jpg', thumb: 'img/th5.jpg.jpg', foto: true },
+        { img: 'img/g6.jpg.jpg', thumb: 'img/th6.jpg.jpg', foto: true },
+        { img: 'img/g7.jpg.jpg', thumb: 'img/th7.jpg.jpg', foto: true }
       ],
 
       minAantal: 100,
@@ -77,18 +77,18 @@ window.CONFIG = {
 
       // Stap "Welk onderdeel" · opslag per stuk
       onderdelen: [
-        { id: 'smal', naam: 'Smalle hoes', img: 'img/smal.png', opslag: 0 },
-        { id: 'breed', naam: 'Brede hoes', img: 'img/breed.png', opslag: 0.35 }
+        { id: 'smal', naam: 'Smalle hoes', img: 'img/smal.png.png', opslag: 0 },
+        { id: 'breed', naam: 'Brede hoes', img: 'img/breed.png.png', opslag: 0.35 }
       ],
-      customDoos: { naam: 'Custom doos', img: 'img/custom.jpg' },
+      customDoos: { naam: 'Custom doos', img: 'img/custom.jpg.jpg' },
 
       // Stap "Soort personalisatie" · opslag per stuk
       personalisaties: [
-        { id: 'thema', naam: 'Blossombs thema', beschrijving: 'Met jouw logo en 1 zin op een thema-ontwerp', img: 'img/thema.png', opslag: 0, metThema: true },
+        { id: 'thema', naam: 'Blossombs thema', beschrijving: 'Met jouw logo en 1 zin op een thema-ontwerp', img: 'img/thema.png.png', opslag: 0, metThema: true },
         { id: 'eigen', naam: 'Geheel eigen design', beschrijving: 'Maak alles naar wens, in je eigen huisstijl', img: null, opslag: 0.30 } // img null = afbeelding van gekozen onderdeel
       ],
       themas: [
-        { id: 'bloemenweide', naam: 'Bloemenweide', img: 'img/thema.png' },
+        { id: 'bloemenweide', naam: 'Bloemenweide', img: 'img/thema.png.png' },
         { id: 'bedankt', naam: 'Bedankt', kleur: 'linear-gradient(180deg,#FCF8EF,#DDB85D)' },
         { id: 'feest', naam: 'Feest', kleur: 'linear-gradient(180deg,#FBE9EE,#E88FA7)' },
         { id: 'kerst', naam: 'Kerst', kleur: 'linear-gradient(180deg,#EEF2EA,#697B56)' }

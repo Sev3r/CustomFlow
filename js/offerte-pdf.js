@@ -10,7 +10,7 @@
       const img = new Image();
       img.onload = () => resolve(img);
       img.onerror = () => resolve(null);
-      img.src = 'img/logo.png';
+      img.src = 'img/logo.png.png';
     });
   }
 

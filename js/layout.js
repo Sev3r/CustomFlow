@@ -6,10 +6,10 @@
 (function (BF) {
   BF.layout = {
     header: () => `
-      <header class="hdr"><div class="in"><img src="img/header.png" width="2880" height="192" alt="Blossombs"></div></header>
+      <header class="hdr"><div class="in"><img src="img/header.png.png" width="2880" height="192" alt="Blossombs"></div></header>
       <header class="mhdr">
         <div class="usp">✓ Voor 16:00 besteld, morgen in huis</div>
-        <div class="row"><span class="logo"><img src="img/logo.png" alt="Blossombs"></span></div>
+        <div class="row"><span class="logo"><img src="img/logo.png.png" alt="Blossombs"></span></div>
       </header>`,
 
     crumbs: (pad, terug) => `
@@ -20,7 +20,7 @@
 
     footer: () => `
       <footer class="footer">
-        <img src="img/footer.jpg" width="2880" height="2070" alt="Footer met collecties, over ons, ondersteuning en nieuwsbrief">
+        <img src="img/footer.jpg.jpg" width="2880" height="2070" alt="Footer met collecties, over ons, ondersteuning en nieuwsbrief">
         <div class="mfoot">
           <h4>Collecties</h4><a href="#">Originals</a><a href="#">Bedankt cadeautjes</a><a href="#">Brievenbuscadeautjes</a><a href="#">Duurzame kerstcadeautjes</a>
           <h4>Voor bedrijven</h4><a href="#">Relatiegeschenken</a><a href="#">Gepersonaliseerde Blossombs</a><a href="#">Retailers</a>
