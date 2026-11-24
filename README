@@ -1,0 +1,43 @@
+# Blossombs · offerte-flow
+
+Werkende versie van het Figma-prototype "MVP offerte-flow Giftbox medium (v4)".
+Gewone HTML, CSS en JavaScript: geen installatie of buildstap nodig.
+
+## Mappenstructuur
+
+```
+index.html              startpagina (laadt alle scripts in de juiste volgorde)
+README.md
+css/
+  styles.css            alle opmaak
+js/
+  config.js             prijzen, levertijden, producten (hier pas je inhoud aan)
+  core.js               hulpfuncties, iconen, toestand, meldingen, pop-up
+  delivery.js           werkdagen, feestdagen, standaard/spoed/vaste datum
+  pricing.js            berekeningen en teksten voor de offerte
+  layout.js             header, kruimelpad, footer
+  offerte-pdf.js        "Offerte downloaden" als PDF
+  app.js                navigatie en klikafhandeling (altijd als laatste geladen)
+  pages/
+    product.js          productpagina (configurator)
+    binnenkort.js       tijdelijke pagina voor onderdelen uit latere fases
+img/                    afbeeldingen  -> kopiëren uit de Figma-export (ZIP)
+fonts/                  lettertypes   -> kopiëren uit de Figma-export (ZIP)
+```
+
+## Lokaal bekijken
+
+Open de map in VS Code en start "Live Server", of draai in de map:
+`python3 -m http.server` en ga naar http://localhost:8000.
+
+## Online (Vercel)
+
+Repository koppelen, framework "Other", geen build command, output directory leeg laten.
+
+## Fases
+
+1. Basis + productpagina  ← nu
+2. Gegevens, ontwerp uploaden, bedankpagina, aanvraag per mail
+3. Productoverzicht met budgetrekentool, volledig custom aanvragen
+
+Alle prijzen zijn voorbeeldprijzen; het geldgedeelte volgt aan het eind.
