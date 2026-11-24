@@ -27,7 +27,8 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[c]));
 const eur = n => '€ ' + Number(n || 0).toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const lijst = v => String(v || '').split(',').map(x => x.trim()).filter(Boolean);
+// Adressen altijd zonder spaties en in kleine letters (Resend vergelijkt letterlijk)
+const lijst = v => String(v || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
 const veiligeNaam = n => String(n || 'bestand').replace(/[^\w.\- ()]+/g, '_').slice(0, 120);
 
 async function bijlage(file) {
@@ -192,7 +193,7 @@ export default {
       try {
         await stuurMail({
           from: afzender,
-          to: [data.klant.email],
+          to: [String(data.klant.email).trim().toLowerCase()],
           reply_to: ontvangers[0],
           subject: `We hebben je offerte-aanvraag ontvangen (${data.nummer})`,
           html: klantMail(data),
