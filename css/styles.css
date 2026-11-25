@@ -28,6 +28,7 @@ h1,h2,h3,p{margin:0}
 .mhdr{display:none}
 .crumbs{display:flex;align-items:center;font-size:14px;padding:17px 0 0 10px;min-height:37px;flex-wrap:wrap}
 .crumbs button{background:none;border:0;padding:0;display:flex;align-items:center;gap:6px;font-size:14px;margin-right:16px}
+.crumbs a.terug{display:flex;align-items:center;gap:6px;font-size:14px;margin-right:16px;color:inherit;text-decoration:none}
 .crumbs svg.home{margin-right:10px}
 .crumbs .path{display:flex;align-items:center}
 .footer{background:var(--cream);margin-top:110px}

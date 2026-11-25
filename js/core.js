@@ -27,6 +27,10 @@ window.BF = window.BF || {};
 
   BF.initState = () => ({
     productId: 'medium',
+
+    // productoverzicht: budgetrekentool
+    bud: { open: false, on: false, budget: '', aantal: '', ontwerp: 'zelf', verz: 'standaard' },
+
     // productpagina
     onderdeel: null,
     pers: null,
@@ -64,17 +68,22 @@ window.BF = window.BF || {};
     later: false,
     opm: '',
     bestandNaam: '',
+
+    // volledig custom aanvragen
+    wens: '',
+    customBestandNaam: '',
+
     errors: {},
     showErr: false,
     sending: false,
     verzendFout: '',
     nummer: '',           // aanvraagnummer, blijft gelijk bij een nieuwe poging
-    verzonden: null       // { nummer, datum, bevestiging } na versturen
+    verzonden: null       // { soort, nummer, datum, bevestiging } na versturen
   });
 
   /* Bestanden kunnen niet in sessionStorage. Ze staan alleen in het geheugen
      van de pagina; na herladen moet de klant opnieuw uploaden. */
-  BF.files = { ontwerp: null };
+  BF.files = { ontwerp: null, custom: null };
 
   function load() {
     try {
@@ -82,7 +91,9 @@ window.BF = window.BF || {};
       const S = raw ? Object.assign(BF.initState(), JSON.parse(raw)) : BF.initState();
       // Na herladen is een eerder gekozen bestand niet meer beschikbaar
       S.bestandNaam = '';
+      S.customBestandNaam = '';
       S.sending = false;
+      S.bud = Object.assign(BF.initState().bud, S.bud, { open: false });
       return S;
     } catch (e) {
       return BF.initState();
@@ -104,6 +115,7 @@ window.BF = window.BF || {};
     BF.S = BF.initState();
     BF.S.productId = productId;
     BF.files.ontwerp = null;
+    BF.files.custom = null;
     BF.save();
   };
 

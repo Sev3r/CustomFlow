@@ -24,13 +24,16 @@ js/
   address.js            straat en plaats opzoeken op postcode (PDOK)
   offerte-pdf.js        offerte-PDF (downloaden en als bijlage bij de mail)
   overzicht.js          "Offerte aanvraag overzicht"
-  submit.js             aanvraag versturen
+  velden.js             gedeelde formuliervelden (gegevens, upload, validatie)
+  submit.js             aanvraag versturen (offerte en custom)
   app.js                navigatie en klikafhandeling (altijd als laatste geladen)
   pages/
+    producten.js        productoverzicht met budgetrekentool (startpagina)
     product.js          productpagina (configurator)
     gegevens.js         gegevens, adres, ontwerp uploaden
-    bedankt.js          bevestiging
-    binnenkort.js       tijdelijke pagina voor onderdelen uit fase 3
+    custom.js           volledig custom aanvragen
+    bedankt.js          bevestiging (offerte en custom)
+    binnenkort.js       product dat nog geen eigen productpagina heeft
 img/                    afbeeldingen  -> uit de Figma-export
 fonts/                  lettertypes   -> uit de Figma-export
 ```
@@ -65,6 +68,9 @@ Repository koppelen, framework "Other", geen build command, output directory lee
 
 1. Basis + productpagina ✔
 2. Gegevens, ontwerp uploaden, bedankpagina, aanvraag per mail ✔
-3. Productoverzicht met budgetrekentool, volledig custom aanvragen
+3. Productoverzicht met budgetrekentool, volledig custom aanvragen ✔
+
+Pagina's: `#/producten` (start), `#/product/medium`, `#/gegevens`, `#/custom`, `#/bedankt`.
+Custom aanvragen gaan naar `MAIL_TO_CUSTOM`; staat die niet in Vercel, dan naar `MAIL_TO`.
 
 Alle prijzen zijn voorbeeldprijzen; het geldgedeelte volgt aan het eind.

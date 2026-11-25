@@ -1,7 +1,9 @@
 /* =====================================================================
-   submit.js · Aanvraag versturen naar de Vercel-functie (api/aanvraag.js)
-   Die stuurt een mail naar Blossombs, met het ontwerp en de offerte-PDF
-   als bijlage.
+   submit.js · Aanvragen versturen naar de Vercel-functie (api/aanvraag.js)
+   Twee soorten:
+     - offerte: keuzes uit de productpagina, met ontwerp en offerte-PDF
+     - custom:  vrije omschrijving, met optionele bijlage
+   De functie mailt de aanvraag naar Blossombs.
    ===================================================================== */
 (function (BF) {
   const P = BF.price;
@@ -15,8 +17,18 @@
   function maakNummer() {
     const d = new Date();
     const datum = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
-    const code = Math.random().toString(36).slice(2, 6).toUpperCase();
+    const code = Math.random().toString(36).slice(2, 6).toUpperCase().padEnd(4, '0');
     return `BLS-${datum}-${code}`;
+  }
+
+  /** Nieuw nummer bij een nieuwe aanvraag; hetzelfde nummer bij een nieuwe poging */
+  function nummer() {
+    const S = BF.S;
+    if (!S.nummer || S.verzonden) {
+      S.nummer = maakNummer();
+      S.verzonden = null;
+    }
+    return S.nummer;
   }
 
   function testModusAan() {
@@ -25,8 +37,21 @@
     return t === true;
   }
 
-  /** Alles wat Blossombs nodig heeft, als gewone gegevens (geen HTML). */
-  function gegevens(nummer) {
+  function klant() {
+    const S = BF.S;
+    return {
+      type: S.klant,
+      bedrijfsnaam: S.klant === 'bedrijf' ? S.bedrijfsnaam.trim() : '',
+      kvk: S.klant === 'bedrijf' ? S.kvk.trim() : '',
+      voornaam: S.voornaam.trim(),
+      achternaam: S.achternaam.trim(),
+      email: S.email.trim(),
+      telefoon: S.telefoon.trim()
+    };
+  }
+
+  /** Offerte: alles wat Blossombs nodig heeft, als gewone gegevens (geen HTML). */
+  function offerteGegevens(nr) {
     const S = BF.S, D = P.detail(), c = P.calc();
 
     const btwKeuze = S.btw;
@@ -38,7 +63,7 @@
 
     return {
       soort: 'offerte',
-      nummer,
+      nummer: nr,
       verstuurdOp: new Date().toISOString(),
       product: D.korteNaam,
       regels,
@@ -54,15 +79,7 @@
         leverdatum: lever ? BF.delivery.iso(lever) : '',
         spoed: P.isSpoed()
       },
-      klant: {
-        type: S.klant,
-        bedrijfsnaam: S.klant === 'bedrijf' ? S.bedrijfsnaam.trim() : '',
-        kvk: S.klant === 'bedrijf' ? S.kvk.trim() : '',
-        voornaam: S.voornaam.trim(),
-        achternaam: S.achternaam.trim(),
-        email: S.email.trim(),
-        telefoon: S.telefoon.trim()
-      },
+      klant: klant(),
       adres: {
         buitenland: S.buitenNL,
         tekst: BF.address.tekst()
@@ -77,31 +94,8 @@
     };
   }
 
-  /** Verstuurt de aanvraag. Geeft { nummer, bevestiging } terug of gooit een fout. */
-  BF.verstuur = async () => {
-    const S = BF.S;
-    // Nieuw nummer bij een nieuwe aanvraag; hetzelfde nummer bij een nieuwe poging
-    if (!S.nummer || S.verzonden) {
-      S.nummer = maakNummer();
-      S.verzonden = null;
-    }
-    const nummer = S.nummer;
-    const data = gegevens(nummer);
-
-    const pdf = await BF.offertePdf({ blob: true, nummer });
-
-    if (testModusAan()) {
-      console.info('[Testmodus] Deze aanvraag zou verstuurd worden:', data, { bijlage: BF.files.ontwerp, offertePdf: pdf });
-      BF.toast('Testmodus: er is niets verstuurd. Zie de console voor de gegevens.');
-      await new Promise(r => setTimeout(r, 700));
-      return { nummer, bevestiging: false, test: true };
-    }
-
-    const form = new FormData();
-    form.append('data', JSON.stringify(data));
-    if (BF.files.ontwerp && !data.ontwerp.later) form.append('bestand', BF.files.ontwerp, BF.files.ontwerp.name);
-    if (pdf) form.append('offerte', pdf, `offerte-indicatie-${nummer}.pdf`);
-
+  /** Stuurt het formulier naar de functie. Geeft { bevestiging } terug of gooit een fout. */
+  async function post(form) {
     let res;
     try {
       res = await fetch(CONFIG.mail.endpoint, { method: 'POST', body: form });
@@ -118,7 +112,58 @@
 
     if (res.status === 413) throw new Error('te-groot');
     if (!res.ok || !antwoord.ok) throw new Error(antwoord.fout || 'onbekend');
+    return { bevestiging: Boolean(antwoord.bevestiging) };
+  }
 
-    return { nummer, bevestiging: Boolean(antwoord.bevestiging) };
+  async function testVersturen(data, bijlagen) {
+    console.info('[Testmodus] Deze aanvraag zou verstuurd worden:', data, bijlagen);
+    BF.toast('Testmodus: er is niets verstuurd. Zie de console voor de gegevens.');
+    await new Promise(r => setTimeout(r, 700));
+    return { nummer: data.nummer, bevestiging: false, test: true };
+  }
+
+  /** Offerte-aanvraag versturen */
+  BF.verstuur = async () => {
+    const nr = nummer();
+    const data = offerteGegevens(nr);
+    const pdf = await BF.offertePdf({ blob: true, nummer: nr });
+
+    if (testModusAan()) return testVersturen(data, { bijlage: BF.files.ontwerp, offertePdf: pdf });
+
+    const form = new FormData();
+    form.append('data', JSON.stringify(data));
+    if (BF.files.ontwerp && !data.ontwerp.later) form.append('bestand', BF.files.ontwerp, BF.files.ontwerp.name);
+    if (pdf) form.append('offerte', pdf, `offerte-indicatie-${nr}.pdf`);
+
+    const res = await post(form);
+    return { nummer: nr, bevestiging: res.bevestiging };
   };
+
+  /** Volledig custom aanvraag versturen */
+  BF.verstuurCustom = async () => {
+    const S = BF.S, nr = nummer();
+    const data = {
+      soort: 'custom',
+      nummer: nr,
+      verstuurdOp: new Date().toISOString(),
+      klant: klant(),
+      wens: S.wens.trim(),
+      bestand: BF.files.custom ? BF.files.custom.name : '',
+      website: ''
+    };
+
+    if (testModusAan()) return testVersturen(data, { bijlage: BF.files.custom });
+
+    const form = new FormData();
+    form.append('data', JSON.stringify(data));
+    if (BF.files.custom) form.append('bestand', BF.files.custom, BF.files.custom.name);
+
+    const res = await post(form);
+    return { nummer: nr, bevestiging: res.bevestiging };
+  };
+
+  /** Klantvriendelijke foutmelding bij een mislukte verzending */
+  BF.verzendFoutTekst = e => e && e.message === 'te-groot'
+    ? 'Je bestand is te groot om mee te sturen. Haal het weg en stuur het later per mail, en probeer het opnieuw.'
+    : `Het versturen is niet gelukt. Probeer het over een paar minuten opnieuw, of mail je aanvraag naar ${CONFIG.mail.contactEmail}.`;
 })(window.BF);

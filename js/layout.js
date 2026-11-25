@@ -12,11 +12,20 @@
         <div class="row"><span class="logo"><img src="img/logo.png.png" alt="Blossombs"></span></div>
       </header>`,
 
-    crumbs: (pad, terug) => `
+    /** terug: paginanaam (bv. 'producten'), een webadres, of leeg voor geen Terug-knop */
+    crumbs: (pad, terug) => {
+      let knop = '';
+      if (/^(https?:)?\//.test(terug || '')) {
+        knop = `<a class="terug" href="${BF.esc(terug)}">${BF.icon.back}Terug</a>`;
+      } else if (terug) {
+        knop = `<button type="button" data-go="${BF.esc(terug)}">${BF.icon.back}Terug</button>`;
+      }
+      return `
       <div class="crumbs">
-        <button type="button" data-go="${BF.esc(terug)}">${BF.icon.back}Terug</button>
+        ${knop}
         <span class="path">${BF.icon.home}<span style="margin-right:10px">/</span>${BF.esc(pad)}</span>
-      </div>`,
+      </div>`;
+    },
 
     footer: () => `
       <footer class="footer">

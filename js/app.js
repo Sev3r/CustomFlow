@@ -1,10 +1,11 @@
 /* =====================================================================
    app.js · Navigatie, tekenen en klik-/invoerafhandeling
    Navigatie via de hash in de url, bijvoorbeeld:
+     #/producten        productoverzicht met budgetrekentool (start)
      #/product/medium   productpagina
      #/gegevens         gegevens invullen en versturen
+     #/custom           volledig custom aanvragen
      #/bedankt          bevestiging
-     #/producten        productoverzicht (fase 3)
    ===================================================================== */
 (function (BF) {
   const app = document.getElementById('app');
@@ -12,22 +13,19 @@
   const modal = document.getElementById('modal');
 
   /* ---------- routes ---------- */
-  const STANDAARD = '/product/medium'; // in fase 3 wordt dit het productoverzicht
+  const STANDAARD = '/producten';
 
   function huidigeRoute() {
     const hash = location.hash.replace(/^#/, '') || STANDAARD;
     const delen = hash.split('/').filter(Boolean);
-    return { naam: delen[0] || 'product', id: delen[1] || null };
+    return { naam: delen[0] || 'producten', id: delen[1] || null };
   }
 
-  const binnenkort = {};
+  const PAGINAS = ['producten', 'product', 'gegevens', 'custom', 'bedankt'];
 
+  /** Pagina bij een route; onbekende routes gaan naar het productoverzicht */
   function pagina(route) {
-    if (route.naam === 'product') return BF.pages.product;
-    if (route.naam === 'gegevens') return BF.pages.gegevens;
-    if (route.naam === 'bedankt') return BF.pages.bedankt;
-    if (!binnenkort[route.naam]) binnenkort[route.naam] = { render: () => BF.pages.binnenkort.render(route.naam) };
-    return binnenkort[route.naam];
+    return PAGINAS.includes(route.naam) ? BF.pages[route.naam] : null;
   }
 
   /** Naar een andere pagina. 'product' gaat naar het gekozen product. */
@@ -54,6 +52,11 @@
     if (route.naam === 'product' && route.id) BF.S.productId = route.id;
 
     const nieuw = pagina(route);
+
+    if (!nieuw) {
+      history.replaceState(null, '', '#' + STANDAARD);
+      return BF.render();
+    }
 
     // Sommige pagina's zijn pas bereikbaar na eerdere stappen
     if (nieuw.toegang && !nieuw.toegang()) {
@@ -108,7 +111,7 @@
   // Na een paginawissel krijgt de kop focus (fijn voor schermlezers)
   function huidigeFocus() {
     const p = pagina(huidigeRoute());
-    return p.focus || null;
+    return (p && p.focus) || null;
   }
 
   /* ---------- invoer ---------- */

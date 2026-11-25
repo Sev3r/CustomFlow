@@ -460,8 +460,14 @@
   let observer = null;
   function afterRender() {
     const bar = document.getElementById('bar');
-    bar.innerHTML = balk();
     if (observer) observer.disconnect();
+    if (!P.detail()) {
+      // Product zonder productpagina: geen balk
+      bar.classList.remove('show');
+      bar.innerHTML = '';
+      return;
+    }
+    bar.innerHTML = balk();
     const sum = document.getElementById('sum');
     if (!sum) return;
     observer = new IntersectionObserver(entries => {

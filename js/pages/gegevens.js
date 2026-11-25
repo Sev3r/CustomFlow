@@ -1,23 +1,18 @@
 /* =====================================================================
    pages/gegevens.js · Offerte aanvragen: gegevens, adres, ontwerp
    Links het overzicht, rechts het formulier, onderin een vaste balk.
+   Gedeelde velden en validatie staan in velden.js.
    ===================================================================== */
 (function (BF) {
   const P = BF.price;
-  const { esc, icon } = BF;
-
-  const KVK = /^\d{8}$/;
-  const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const V = BF.velden;
+  const { esc } = BF;
 
   /* ---------- validatie ---------- */
   const postcodeCompleet = S => BF.address.postcodeGeldig(S.postcode) && /^\d+$/.test(String(S.huisnummer).trim());
   const zelfInvullen = S => S.handmatig || S.adresStatus === 'niet-gevonden';
 
-  const REGELS = {
-    bedrijfsnaam: S => S.klant === 'bedrijf' && !S.bedrijfsnaam.trim() ? 'Vul je bedrijfsnaam in' : '',
-    kvk: S => S.klant === 'bedrijf' && S.kvk.trim() && !KVK.test(S.kvk.trim()) ? 'KVK nummer heeft 8 cijfers' : '',
-    voornaam: S => !S.voornaam.trim() ? 'Vul je voornaam in' : '',
-    email: S => !S.email.trim() ? 'Vul je e-mailadres in' : !EMAIL.test(S.email.trim()) ? 'Controleer je e-mailadres' : '',
+  const REGELS = Object.assign({}, V.persoonRegels, {
     postcode: S => S.buitenNL ? '' : !S.postcode.trim() ? 'Vul je postcode in' : !BF.address.postcodeGeldig(S.postcode) ? 'Bijvoorbeeld 1234 AB' : '',
     huisnummer: S => S.buitenNL ? '' : !S.huisnummer.trim() ? 'Vul je huisnummer in' : !/^\d+$/.test(S.huisnummer.trim()) ? 'Alleen cijfers' : '',
     adres: S => !S.buitenNL && !zelfInvullen(S) && postcodeCompleet(S) && S.adresStatus !== 'gevonden' ? 'We zoeken je adres nog op, een moment' : '',
@@ -27,62 +22,13 @@
     adresBuitenland: S => S.buitenNL && !S.adresBuitenland.trim() ? 'Vul je volledige adres in' : '',
     bestand: S => S.ontwerp === 'zelf' && !S.later && !BF.files.ontwerp ? 'Voeg een bestand toe, of kies dat je het later stuurt' : '',
     opm: S => S.ontwerp === 'laten' && !S.opm.trim() ? 'Vertel kort wat je wensen zijn voor het ontwerp' : ''
-  };
+  });
 
-  const geldig = () => Object.keys(REGELS).every(k => !REGELS[k](BF.S));
-
-  function valideer() {
-    const fouten = {};
-    Object.keys(REGELS).forEach(k => {
-      const m = REGELS[k](BF.S);
-      if (m) fouten[k] = m;
-    });
-    BF.S.errors = fouten;
-    return !Object.keys(fouten).length;
-  }
-
-  /* ---------- velden ---------- */
-  function veld(name, label, o = {}) {
-    const S = BF.S, fout = S.showErr && S.errors[name];
-    const attrs = `name="${name}" id="f-${name}" placeholder="${esc(o.ph || '')}" ${o.type ? `type="${o.type}"` : ''} ${o.im ? `inputmode="${o.im}"` : ''} ${o.ac ? `autocomplete="${o.ac}"` : ''} ${o.max ? `maxlength="${o.max}"` : ''} ${fout ? `aria-invalid="true" aria-describedby="m-${name}"` : ''}`;
-    return `
-      <label class="fl ${fout ? 'err' : ''}">
-        <span>${label}${o.req ? ' <i>*</i>' : ''}</span>
-        ${o.area
-          ? `<textarea ${attrs} ${o.h ? `style="height:${o.h}px"` : ''}>${esc(S[name])}</textarea>`
-          : `<input ${attrs} value="${esc(S[name])}">`}
-        ${fout ? `<span class="msg" id="m-${name}">${esc(fout)}</span>` : ''}
-      </label>`;
-  }
-
-  const clip = '<svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="m21.5 11.9-8.6 8.6a5.4 5.4 0 0 1-7.7-7.7l8.6-8.6a3.6 3.6 0 0 1 5.1 5.1l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l8-7.9" stroke="#32312F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const prullenbak = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2.5 4h9M5.5 4V2.5h3V4M3.5 4l.6 7.5h5.8L10.5 4" stroke="#697B56" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const geldig = () => V.geldig(REGELS);
+  const valideer = () => V.valideer(REGELS);
+  const veld = V.veld;
 
   /* ---------- onderdelen van het formulier ---------- */
-  function persoon() {
-    const S = BF.S;
-    return `
-      <h2>Gegevens</h2>
-      <h3 id="ikben">Ik ben</h3>
-      <div class="pills" role="radiogroup" aria-labelledby="ikben">
-        ${[['particulier', 'Particulier'], ['bedrijf', 'Bedrijf']].map(o => `
-          <label class="pill"><input type="radio" name="klant" value="${o[0]}" ${S.klant === o[0] ? 'checked' : ''}><span class="rd"></span>${o[1]}</label>`).join('')}
-      </div>
-      ${S.klant === 'bedrijf' ? `
-        <h3>Bedrijfsgegevens</h3>
-        <div class="frow">
-          ${veld('bedrijfsnaam', 'Bedrijfsnaam', { req: true, ph: 'Bedrijfsnaam B.V.', ac: 'organization' })}
-          ${veld('kvk', 'KVK nummer', { ph: '12345678', im: 'numeric', max: 8 })}
-        </div>` : ''}
-      <h3>Naamgegevens</h3>
-      <div class="frow">
-        ${veld('voornaam', 'Voornaam', { req: true, ph: 'Emma', ac: 'given-name' })}
-        ${veld('achternaam', 'Achternaam', { ph: 'de Vries', ac: 'family-name' })}
-        ${veld('email', 'E-mailadres', { req: true, ph: 'emma@bedrijf.nl', type: 'email', ac: 'email' })}
-        ${veld('telefoon', 'Telefoonnummer', { ph: '+31 6 12345678', type: 'tel', ac: 'tel' })}
-      </div>`;
-  }
-
   function adres() {
     const S = BF.S;
 
@@ -141,23 +87,15 @@
         ? `Voor het thema “${esc(P.thema()?.naam || '')}” hebben we je logo nodig, het liefst als vectorbestand (pdf, eps of ai).`
         : 'Je hebt gekozen zelf een ontwerp aan te leveren. Upload een drukklare pdf volgens de specificaties.'}</p>
       ${S.later ? '' : (BF.files.ontwerp
-        ? `<div class="file">
-             <img src="img/pdf.png.png" alt="">
-             <span class="nm">${esc(BF.files.ontwerp.name)}</span>
-             <button type="button" data-act="bestand-weg" aria-label="Verwijder bestand">${prullenbak}</button>
-           </div>`
-        : `<label class="drop ${fout ? 'err' : ''}" data-drop="ontwerp">
-             <input type="file" name="bestand" accept="${accept}">
-             ${clip}Sleep hierin of klik om een ${thema ? 'bestand' : 'pdf'} te uploaden
-           </label>
-           <p class="hint">Maximaal ${String(CONFIG.mail.maxBestandMB).replace('.', ',')} MB. Groter bestand? Kies hieronder dat je het later stuurt.</p>
-           ${fout ? `<div class="msg">${esc(fout)}</div>` : ''}`)}
+        ? V.bestandChip(BF.files.ontwerp.name, 'bestand-weg')
+        : V.uploadVlak('bestand', 'ontwerp', accept, `Sleep hierin of klik om een ${thema ? 'bestand' : 'pdf'} te uploaden`, fout, 'Groter bestand? Kies hieronder dat je het later stuurt.') +
+          (fout ? `<div class="msg">${esc(fout)}</div>` : ''))}
       <label class="rad"><input type="checkbox" name="later" ${S.later ? 'checked' : ''}><span class="rd"></span>Ik heb nog geen ${wat} en stuur deze later</label>`;
   }
 
   /* ---------- pagina ---------- */
   function render() {
-    const S = BF.S, fouten = Object.values(S.errors).filter(Boolean);
+    const S = BF.S;
 
     return BF.layout.header() + `
       <div class="wrap haspad">
@@ -166,9 +104,8 @@
         <div class="gcols rev">
           ${BF.overzicht({ sticky: true, wijzig: true })}
           <form class="form" novalidate>
-            ${S.showErr && fouten.length ? `<div class="errsum" role="alert" id="errsum" tabindex="-1">Nog ${fouten.length === 1 ? '1 veld' : fouten.length + ' velden'} om na te kijken: ${fouten.map(esc).join(' · ')}</div>` : ''}
-            ${S.verzendFout ? `<div class="errsum" role="alert" id="verzendfout" tabindex="-1">${esc(S.verzendFout)}</div>` : ''}
-            ${persoon()}
+            ${V.foutoverzicht()}
+            ${V.persoon()}
             ${adres()}
             <div class="hr"></div>
             <h2>Het ontwerp <span class="val">${esc(P.label.ontwerp())}</span>
@@ -196,12 +133,7 @@
 
   /* ---------- gedrag ---------- */
   function zetBestand(file) {
-    if (!file) return;
-    const max = CONFIG.mail.maxBestandMB * 1024 * 1024;
-    if (file.size > max) {
-      BF.toast(`Dit bestand is groter dan ${String(CONFIG.mail.maxBestandMB).replace('.', ',')} MB. Kies "later sturen", dan vragen we het per mail op.`);
-      return;
-    }
+    if (!V.bestandOk(file)) return;
     BF.files.ontwerp = file;
     BF.S.bestandNaam = file.name;
     delete BF.S.errors.bestand;
@@ -226,7 +158,7 @@
   function onInput(t) {
     const S = BF.S;
     if (t.name === 'website') return;
-    if (t.name === 'kvk' || t.name === 'huisnummer') t.value = t.value.replace(/\D/g, '');
+    V.schoon(t);
     S[t.name] = t.value;
     S.verzendFout = '';
 
@@ -282,14 +214,11 @@
     try {
       const res = await BF.verstuur();
       S.sending = false;
-      S.verzonden = { nummer: res.nummer, datum: new Date().toISOString(), bevestiging: res.bevestiging, test: Boolean(res.test) };
+      S.verzonden = { soort: 'offerte', nummer: res.nummer, datum: new Date().toISOString(), bevestiging: res.bevestiging, test: Boolean(res.test) };
       BF.go('bedankt');
     } catch (e) {
       S.sending = false;
-      const contact = CONFIG.mail.contactEmail;
-      S.verzendFout = e.message === 'te-groot'
-        ? 'Je bestand is te groot om mee te sturen. Kies "later sturen" en probeer het opnieuw.'
-        : `Het versturen is niet gelukt. Probeer het over een paar minuten opnieuw, of mail je aanvraag naar ${contact}.`;
+      S.verzendFout = BF.verzendFoutTekst(e);
       BF.render('verzendfout');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -323,21 +252,7 @@
     }
   }
 
-  /* slepen en neerzetten van een bestand */
-  function onDrag(e) {
-    const zone = e.target.closest('[data-drop]');
-    if (!zone) return;
-    if (e.type === 'dragover') {
-      e.preventDefault();
-      zone.classList.add('over');
-    } else if (e.type === 'dragleave') {
-      zone.classList.remove('over');
-    } else if (e.type === 'drop') {
-      e.preventDefault();
-      zone.classList.remove('over');
-      zetBestand(e.dataTransfer.files[0]);
-    }
-  }
+  const onDrag = e => V.sleep(e, zetBestand);
 
   function afterRender() {
     const S = BF.S, bar = document.getElementById('bar');
@@ -350,6 +265,13 @@
     }
   }
 
+  /** Foutmeldingen niet meenemen naar een andere pagina */
+  function leave() {
+    BF.S.showErr = false;
+    BF.S.errors = {};
+    BF.S.verzendFout = '';
+  }
+
   /** Mag de klant hier al komen? Zo niet: terug naar de productpagina. */
   function toegang() {
     if (P.allesKlaar()) return true;
@@ -358,5 +280,5 @@
   }
 
   BF.pages = BF.pages || {};
-  BF.pages.gegevens = { render, onChange, onInput, onFocusout, onAction, afterModal, onDrag, afterRender, toegang };
+  BF.pages.gegevens = { render, onChange, onInput, onFocusout, onAction, afterModal, onDrag, afterRender, leave, toegang };
 })(window.BF);

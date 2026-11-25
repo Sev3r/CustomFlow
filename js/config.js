@@ -31,6 +31,24 @@ window.CONFIG = {
     contactEmail: 'info@blossombs.com' // getoond als versturen mislukt; pas aan naar het juiste adres
   },
 
+  // Productoverzicht met budgetrekentool (startpagina)
+  overzicht: {
+    titel: 'Ontdek welke producten je kunt customisen',
+    kruimelpad: 'Duurzame relatie geschenken / Alle custom producten',
+    // Waar "Terug" heen gaat, bijvoorbeeld de pagina Relatiegeschenken in de webshop.
+    // Leeg laten = geen Terug-knop.
+    terugUrl: '',
+    // De rekentool rekent met de staffel van dit product × de factor van elk product
+    prijsBasis: 'medium'
+  },
+
+  // Volledig custom aanvragen
+  custom: {
+    kruimelpad: 'Duurzame relatie geschenken / Alle custom producten / Volledig custom aanvragen',
+    maxTekens: 3000, // maximale lengte van de omschrijving
+    bestandstypen: '.pdf,.png,.jpg,.jpeg,.svg,.ai,.eps'
+  },
+
   // Aanleverspecificaties (getoond in de pop-up en het uitklapblok)
   aanleverspecificaties: [
     'Drukklare PDF (PDF/X-1a), 1 pagina',
